@@ -1,0 +1,30 @@
+services:
+  floci:
+    # Usamos la imagen oficial de Floci para emular AWS
+    image: floci/floci:latest
+    container_name: floci_aws_local
+    
+    # Mapeo de puertos: centraliza todos los servicios de AWS en el puerto 4566
+    ports:
+      - "4566:4566"
+    
+    # Volúmenes para persistencia de datos y comunicación con Docker
+    volumes:
+      # Permite a Floci interactuar con el motor de Docker de tu PC (necesario para Lambdas)
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Guarda los datos locales en una carpeta de tu proyecto para no perderlos al reiniciar
+      - ./data:/app/data
+    
+    # Variables de entorno para configurar los servicios emulados
+    environment:
+      # Modo híbrido: permite gestionar recursos de forma flexible
+      - FLOCI_STORAGE_MODE=hybrid
+      # Define la red de Docker que usará Floci para comunicarse con otros contenedores
+      - FLOCI_SERVICES_NETWORK=myapp_default
+    networks:
+      - myapp_default
+
+networks:
+  # Definimos la red de aislamiento para el entorno
+  myapp_default:
+    name: myapp_default
